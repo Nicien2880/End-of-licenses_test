@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>{{ app_name }}</h1>
+        <p>Актуальный список сроков действия лицензий</p>
+    </header>
+
+    <section class="stats-grid">
+        <div class="card stat">
+            <span class="label">Всего</span>
+            <span class="value">{{ stats.total }}</span>
+        </div>
+        <div class="card stat danger">
+            <span class="label">Просрочено</span>
+            <span class="value">{{ stats.expired }}</span>
+        </div>
+        <div class="card stat warn">
+            <span class="label">До 30 дней</span>
+            <span class="value">{{ stats.expiring_30 }}</span>
+        </div>
+        <div class="card stat info">
+            <span class="label">До 60 дней</span>
+            <span class="value">{{ stats.expiring_60 }}</span>
+        </div>
+    </section>
+
+    <section class="card form-card">
+        <h2>Добавить лицензию</h2>
+        <form method="post" action="/licenses" class="license-form">
+            <input name="product_name" placeholder="Продукт" required>
+            <input name="license_type" placeholder="Тип лицензии" value="subscription">
+            <input name="target_system" placeholder="Система / сервер">
+            <input name="owner_name" placeholder="Ответственный">
+            <input name="vendor_name" placeholder="Поставщик">
+            <input name="start_date" type="date">
+            <input name="end_date" type="date" required>
+            <input name="warning_days" type="number" value="60" min="1">
+            <input name="contract_number" placeholder="Договор / номер">
+            <input name="comment" placeholder="Комментарий">
+            <button type="submit">Добавить</button>
+        </form>
+    </section>
+
+    <section class="card table-card">
+        <h2>Список лицензий</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Продукт</th>
+                <th>Тип</th>
+                <th>Система</th>
+                <th>Ответственный</th>
+                <th>Поставщик</th>
+                <th>Окончание</th>
+                <th>Осталось</th>
+                <th>Статус</th>
+                <th>Комментарий</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in items %}
+                {% set days = item.days_left(today) %}
+                <tr>
+                    <td>{{ item.product_name }}</td>
+                    <td>{{ item.license_type }}</td>
+                    <td>{{ item.target_system }}</td>
+                    <td>{{ item.owner_name }}</td>
+                    <td>{{ item.vendor_name }}</td>
+                    <td>{{ item.end_date }}</td>
+                    <td>{{ days }}</td>
+                    <td><span class="badge {{ item.status }}">{{ item.status }}</span></td>
+                    <td>{{ item.comment or '' }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="9" class="empty">Записей пока нет</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+</body>
+</html>
