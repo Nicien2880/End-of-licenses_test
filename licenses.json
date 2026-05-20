@@ -1,0 +1,13 @@
+[
+    {
+        "id": "example-1",
+        "name": "Vinteo",
+        "type": "Video licenses",
+        "total": 50,
+        "used": 32,
+        "expire_date": "2026-12-31",
+        "owner": "Admin",
+        "comment": "Example record. Можно удалить после проверки.",
+        "created_at": "2026-05-20 00:00:00"
+    }
+]

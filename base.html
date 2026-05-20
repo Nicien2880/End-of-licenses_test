@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}License Monitor{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <h1>License Monitor</h1>
+            <p>Учёт лицензий и сроков окончания</p>
+        </div>
+        <nav>
+            <a href="/">Список</a>
+            <a href="/add">Добавить</a>
+            <a href="/api/licenses" target="_blank">API</a>
+            <a href="/health" target="_blank">Health</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
