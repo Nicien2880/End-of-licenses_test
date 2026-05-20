@@ -1,82 +1,179 @@
-# License Monitor MVP
+# End of Licenses Test
 
-Маленький веб-сервер для контроля сроков действия лицензий.
+Мини-сервис для ручного учёта лицензий, сроков окончания и количества используемых лицензий.
 
-## Что умеет
+Сервис работает без Docker и слушает порт `8000`.
 
-- показывает список лицензий на веб-странице
-- считает остаток дней до окончания
-- автоматически присваивает статус: `active`, `warning`, `critical`, `urgent`, `expired`
-- отдаёт JSON API
-- позволяет вручную добавить лицензию через HTML-форму
-- хранит данные в SQLite
+## Возможности
+
+- Веб-страница со списком лицензий.
+- Ручное добавление лицензий.
+- Ручное удаление лицензий.
+- Расчёт свободных лицензий.
+- Расчёт процента использования.
+- Расчёт количества дней до окончания.
+- API для Zabbix/интеграций.
+- Healthcheck.
 
 ## Структура
 
-- `app/main.py` — FastAPI приложение
-- `app/models.py` — модель лицензий
-- `app/crud.py` — логика расчёта статусов и работы с БД
-- `app/templates/index.html` — веб-страница
-- `app/static/style.css` — стили
-- `data/licenses.db` — SQLite база (создастся автоматически)
-
-## Быстрый запуск без Docker
-
-```bash
-cd license_monitor_mvp
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --host 0.0.0.0 --port 8000
+```text
+End-of-licenses_test/
+├── app.py
+├── requirements.txt
+├── data/
+│   └── licenses.json
+├── templates/
+│   ├── base.html
+│   ├── index.html
+│   └── add.html
+└── static/
+    └── style.css
 ```
 
-Открыть в браузере:
+## Установка на RED OS 8
+
+```bash
+sudo dnf install -y python3 python3-pip
+```
+
+Создать виртуальное окружение:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+Установить зависимости:
+
+```bash
+pip install -r requirements.txt
+```
+
+Если `venv` недоступен, можно установить Flask глобально:
+
+```bash
+pip3 install -r requirements.txt
+```
+
+## Запуск
+
+```bash
+python3 app.py
+```
+
+Сервис будет доступен:
 
 ```text
-http://IP_СЕРВЕРА:8000/
+http://SERVER_IP:8000/
 ```
 
-## Запуск через Docker Compose
+## Endpoint'ы
 
-```bash
-cd license_monitor_mvp
-cp .env.example .env
-docker compose up -d --build
+Главная страница:
+
+```text
+GET /
 ```
 
-## API
+Добавление лицензии:
 
-### Получить все лицензии
+```text
+GET /add
+POST /add
+```
+
+Удаление лицензии:
+
+```text
+POST /delete/<license_id>
+```
+
+API:
 
 ```text
 GET /api/licenses
 ```
 
-### Получить лицензии, истекающие за N дней
-
-```text
-GET /api/licenses/expiring?days=30
-```
-
-### Проверка сервиса
+Healthcheck:
 
 ```text
 GET /health
 ```
 
-## Логика статусов
+## Пример API
 
-- `expired` — срок уже истёк
-- `urgent` — осталось <= 7 дней
-- `critical` — осталось <= 30 дней
-- `warning` — осталось <= warning_days
-- `active` — всё остальное
+```json
+{
+  "status": "ok",
+  "summary": {
+    "count": 1,
+    "expired": 0,
+    "critical": 0,
+    "high": 0,
+    "warning": 0,
+    "ok": 1,
+    "unknown": 0
+  },
+  "licenses": [
+    {
+      "name": "Vinteo",
+      "total": 50,
+      "used": 32,
+      "free": 18,
+      "utilization": 64.0,
+      "days_left": 225,
+      "status": "ok"
+    }
+  ]
+}
+```
 
-## Что логично добавить дальше
+## Systemd service
 
-1. Редактирование и удаление записей
-2. Авторизацию через nginx basic auth
-3. Отправку email или Telegram уведомлений
-4. Импорт из Excel/CSV
-5. Автосбор SSL-сертификатов и доменов
+Создать файл:
+
+```bash
+sudo nano /etc/systemd/system/license-monitor.service
+```
+
+Пример:
+
+```ini
+[Unit]
+Description=License Monitor Flask Service
+After=network.target
+
+[Service]
+User=root
+WorkingDirectory=/opt/End-of-licenses_test
+ExecStart=/usr/bin/python3 /opt/End-of-licenses_test/app.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Включить автозапуск:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now license-monitor
+sudo systemctl status license-monitor
+```
+
+## Проверка
+
+```bash
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/api/licenses
+```
+
+## Следующие доработки
+
+- Редактирование записей.
+- Загрузка из Excel.
+- Авторизация через Nginx Basic Auth.
+- Отдельные endpoints для Zabbix.
+- Фильтры и поиск по таблице.

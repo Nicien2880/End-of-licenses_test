@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Добавить лицензию{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <h2>Добавить лицензию</h2>
+
+    <form method="post">
+        <label>
+            Название *
+            <input type="text" name="name" required placeholder="Например: Vinteo">
+        </label>
+
+        <label>
+            Тип
+            <input type="text" name="type" placeholder="Например: Video licenses">
+        </label>
+
+        <div class="grid">
+            <label>
+                Всего
+                <input type="number" name="total" min="0" value="0">
+            </label>
+
+            <label>
+                Использовано
+                <input type="number" name="used" min="0" value="0">
+            </label>
+        </div>
+
+        <label>
+            Дата окончания
+            <input type="date" name="expire_date">
+        </label>
+
+        <label>
+            Ответственный
+            <input type="text" name="owner" placeholder="ФИО или отдел">
+        </label>
+
+        <label>
+            Комментарий
+            <textarea name="comment" rows="4" placeholder="Дополнительная информация"></textarea>
+        </label>
+
+        <div class="actions">
+            <button class="button" type="submit">Сохранить</button>
+            <a class="link" href="/">Отмена</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
